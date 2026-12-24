@@ -1,3 +1,53 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+	:root {
+		--scroll-thumb: theme('colors.stone.400');
+		--page-scroll-bg: theme('colors.stone.100');
+	}
+
+	:root.dark {
+		--scroll-thumb: theme('colors.stone.500');
+		--page-scroll-bg: theme('colors.stone.900');
+	}
+
+	@supports selector(::-webkit-scrollbar) {
+		::-webkit-scrollbar {
+			width: 13px;
+			height: 13px;
+		}
+
+		::-webkit-scrollbar,
+		::-webkit-scrollbar-track,
+		::-webkit-scrollbar-corner {
+			border: 0;
+			background: transparent;
+		}
+
+		/* Transparent viewport scrollbars expose the parent background in an iframe. */
+		:is(html, body)::-webkit-scrollbar,
+		:is(html, body)::-webkit-scrollbar-track,
+		:is(html, body)::-webkit-scrollbar-corner {
+			background: var(--page-scroll-bg);
+		}
+
+		::-webkit-scrollbar-thumb {
+			border: 4px solid transparent;
+			border-radius: 999px;
+			background: var(--scroll-thumb) padding-box;
+		}
+	}
+
+	@supports not selector(::-webkit-scrollbar) {
+		:root {
+			scrollbar-color: var(--scroll-thumb) var(--page-scroll-bg);
+		}
+
+		* {
+			scrollbar-width: thin;
+			scrollbar-color: var(--scroll-thumb) transparent;
+		}
+	}
+}

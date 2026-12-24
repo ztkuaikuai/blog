@@ -1,22 +1,140 @@
 ---
-import type { MarkdownInstance } from 'astro';
-import { AppConfig } from '@/utils/AppConfig';
-import Base from '@/layouts/Base.astro';
-import Section from '@/components/Section.astro';
-import Tags from '@/components/Tags.astro';
-import Heading from '@/components/Heading.astro';
+import type { MarkdownInstance } from 'astro'
+import { AppConfig } from '@/utils/AppConfig'
+import Base from '@/layouts/Base.astro'
+import Section from '@/components/Section.astro'
+import Heading from '@/components/Heading.astro'
+import { sortPostsByDate } from '@/utils/data.util'
+import { buildTagIndex } from '@/utils/tagIndex'
 
-const { title } = AppConfig;
-const { description } = AppConfig;
-
-const allPosts = Object.values(import.meta.glob<MarkdownInstance<Record<string, any>>>('../posts/*.md', { eager: true }));
-
-const allTags: Set<string> = new Set(allPosts.map((post) => post.frontmatter.tags).flat());
+type Post = MarkdownInstance<{ tags: string[]; title: string; pubDate: string }>
+const posts = Object.values(import.meta.glob<Post>('../posts/*.md', { eager: true })).sort(
+	sortPostsByDate
+)
+const groups = buildTagIndex(posts)
+const previewLimit = 5
 ---
 
-<Base head={{ title, description }}>
-	<Section><Heading title="所有标签" /></Section>
-	<div class="mx-auto w-full max-w-screen-md">
-		<Tags tags={[...allTags]} withHref={true} />
-	</div>
+<Base head={{ title: AppConfig.title, description: AppConfig.description }}>
+	<Section>
+		<Heading title="所有标签" />
+	</Section>
+	<main
+		class="mx-auto mb-12 grid w-[90%] max-w-screen-md gap-6 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-9"
+	>
+		<aside>
+			<input
+				type="search"
+				id="tag-search"
+				aria-label="搜索标签"
+				placeholder="搜索标签…"
+				class="mb-2 w-full rounded-xl border border-stone-300 bg-transparent px-3 py-2 text-sm focus:border-stone-500 focus:outline-none dark:border-stone-600 dark:focus:border-stone-400"
+			/>
+			<nav
+				aria-label="标签列表"
+				class="grid max-h-40 grid-cols-2 overflow-y-auto sm:max-h-[28rem] sm:grid-cols-1"
+			>
+				{
+					groups.map(([tag, items], i) => (
+						<a
+							href={`/tags/${encodeURIComponent(tag)}`}
+							data-tag={tag}
+							aria-controls={`preview-${i}`}
+							aria-current={i === 0 ? 'true' : 'false'}
+							class="tag-link rounded-xl px-3 py-2 text-sm hover:text-orange-600 aria-[current=true]:bg-stone-600 aria-[current=true]:text-white"
+						>
+							<span class="flex items-center justify-between gap-1">
+								<>
+									<span class="break-all">#{tag}</span>
+									<span class="text-xs opacity-80">{items.length}</span>
+								</>
+							</span>
+						</a>
+					))
+				}
+			</nav>
+			<p hidden id="no-tags" role="status" class="text-sm">没有匹配的标签</p>
+		</aside>
+		<div aria-live="polite">
+			{
+				groups.map(([tag, items], i) => (
+					<section id={`preview-${i}`} hidden={i !== 0}>
+						<h2 class="mb-2 break-all text-xl font-bold">
+							#{tag}{' '}
+							<span class="ml-3 text-sm font-normal text-stone-600 dark:text-stone-400">
+								{items.length} 篇文章
+							</span>
+						</h2>
+						<ul>
+							{items.map(({ url, frontmatter: { title, pubDate } }, j) => (
+								<li
+									hidden={j >= previewLimit}
+									class="border-b border-stone-300 dark:border-stone-700"
+								>
+									<a href={url} class="block break-words py-3 font-bold hover:text-orange-600">
+										<time
+											datetime={pubDate}
+											class="mb-1 block text-xs font-normal text-stone-600 dark:text-stone-400"
+										>
+											{pubDate.slice(0, 10).replaceAll('-', '.')}
+										</time>
+										{title}
+									</a>
+								</li>
+							))}
+						</ul>
+						{items.length > previewLimit && (
+							<button
+								hidden
+								data-expand
+								aria-expanded="false"
+								class="mx-auto mt-4 w-full text-sm text-orange-700 dark:text-orange-400"
+							>
+								展开全部 {items.length} 篇 ↓
+							</button>
+						)}
+					</section>
+				))
+			}
+		</div>
+	</main>
 </Base>
+
+<script>
+	import { matchesTag } from '@/utils/tagIndex'
+	const search = document.querySelector<HTMLInputElement>('#tag-search')!
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.tag-link')]
+	const empty = document.querySelector<HTMLElement>('#no-tags')!
+	function filterTags() {
+		for (const link of links) link.hidden = !matchesTag(link.dataset.tag!, search.value)
+		empty.hidden = links.some((link) => !link.hidden)
+	}
+	search.addEventListener('input', filterTags)
+	filterTags()
+
+	for (const link of links) {
+		const panel = document.getElementById(link.getAttribute('aria-controls')!)!
+		const toggle = panel.querySelector<HTMLButtonElement>('[data-expand]')
+		if (toggle) {
+			const more = panel.querySelectorAll<HTMLElement>('li[hidden]')
+			const label = toggle.textContent
+			toggle.hidden = false
+			toggle.addEventListener('click', () => {
+				const expand = toggle.getAttribute('aria-expanded') !== 'true'
+				for (const item of more) item.hidden = !expand
+				toggle.setAttribute('aria-expanded', String(expand))
+				toggle.textContent = expand ? '收起 ↑' : label
+				if (!expand) panel.scrollIntoView({ block: 'nearest' })
+			})
+		}
+		link.addEventListener('click', (event) => {
+			if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+			event.preventDefault()
+			const previous = document.querySelector<HTMLAnchorElement>('.tag-link[aria-current="true"]')!
+			previous.setAttribute('aria-current', 'false')
+			document.getElementById(previous.getAttribute('aria-controls')!)!.hidden = true
+			link.setAttribute('aria-current', 'true')
+			panel.hidden = false
+		})
+	}
+</script>
