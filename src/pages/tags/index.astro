@@ -22,13 +22,13 @@ const previewLimit = 5
 	<main
 		class="mx-auto mb-12 grid w-[90%] max-w-screen-md gap-6 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-9"
 	>
-		<aside>
+		<aside class="sm:sticky sm:top-4 sm:flex sm:max-h-[calc(100dvh-2rem)] sm:flex-col sm:self-start">
 			<input
 				type="search"
 				id="tag-search"
 				aria-label="搜索标签"
 				placeholder="搜索标签…"
-				class="mb-2 w-full rounded-xl border border-stone-300 bg-transparent px-3 py-2 text-sm focus:border-stone-500 focus:outline-none dark:border-stone-600 dark:focus:border-stone-400"
+				class="mb-2 w-full rounded-xl border border-stone-300 bg-transparent px-3 py-2 text-sm focus:border-stone-500 focus:outline-none dark:border-stone-600 dark:focus:border-stone-400 sm:shrink-0"
 			/>
 			<nav
 				aria-label="标签列表"
