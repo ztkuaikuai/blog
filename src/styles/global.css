@@ -7,10 +7,14 @@
 		--scroll-thumb: theme('colors.stone.400');
 	}
 
+	:root.dark {
+		--scroll-thumb: theme('colors.stone.500');
+	}
+
 	@supports selector(::-webkit-scrollbar) {
 		::-webkit-scrollbar {
-			width: 5px;
-			height: 5px;
+			width: 13px;
+			height: 13px;
 		}
 
 		::-webkit-scrollbar,
@@ -21,9 +25,9 @@
 		}
 
 		::-webkit-scrollbar-thumb {
-			border: 0;
+			border: 4px solid transparent;
 			border-radius: 999px;
-			background: var(--scroll-thumb);
+			background: var(--scroll-thumb) padding-box;
 		}
 	}
 
