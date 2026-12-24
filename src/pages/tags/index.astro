@@ -18,9 +18,6 @@ const previewLimit = 5
 <Base head={{ title: AppConfig.title, description: AppConfig.description }}>
 	<Section>
 		<Heading title="所有标签" />
-		<p class="mt-2 text-center text-sm text-stone-600 dark:text-stone-400">
-			{groups.length} 个标签　·　{posts.length} 篇文章
-		</p>
 	</Section>
 	<main
 		class="mx-auto mb-12 grid w-[90%] max-w-screen-md gap-6 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-9"
@@ -32,7 +29,7 @@ const previewLimit = 5
 				id="tag-search"
 				aria-label="搜索标签"
 				placeholder="搜索标签…"
-				class="mb-2 w-full rounded-xl border border-stone-300 bg-transparent px-3 py-2 text-sm dark:border-stone-600"
+				class="mb-2 w-full rounded-xl border border-stone-300 bg-transparent px-3 py-2 text-sm focus:border-stone-500 focus:outline-none dark:border-stone-600 dark:focus:border-stone-400"
 			/>
 			<nav
 				aria-label="标签列表"
