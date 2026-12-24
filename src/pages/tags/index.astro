@@ -24,7 +24,6 @@ const previewLimit = 5
 	>
 		<aside>
 			<input
-				hidden
 				type="search"
 				id="tag-search"
 				aria-label="搜索标签"
@@ -106,11 +105,12 @@ const previewLimit = 5
 	const search = document.querySelector<HTMLInputElement>('#tag-search')!
 	const links = [...document.querySelectorAll<HTMLAnchorElement>('.tag-link')]
 	const empty = document.querySelector<HTMLElement>('#no-tags')!
-	search.hidden = false
-	search.addEventListener('input', () => {
+	function filterTags() {
 		for (const link of links) link.hidden = !matchesTag(link.dataset.tag!, search.value)
 		empty.hidden = links.some((link) => !link.hidden)
-	})
+	}
+	search.addEventListener('input', filterTags)
+	filterTags()
 
 	for (const link of links) {
 		const panel = document.getElementById(link.getAttribute('aria-controls')!)!
